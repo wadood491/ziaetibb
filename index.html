@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ضیائے طب - مشاورتی نظام</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    background: linear-gradient(135deg, #0a2a1a 0%, #0d3d26 50%, #082015 100%);
+    min-height: 100vh;
+    color: #e8f5e9;
+    direction: rtl;
+  }
+
+  .header {
+    background: linear-gradient(90deg, #1b5e20, #2e7d32, #1b5e20);
+    padding: 18px 20px;
+    text-align: center;
+    border-bottom: 3px solid #4caf50;
+    box-shadow: 0 4px 20px rgba(76,175,80,0.3);
+  }
+
+  .header h1 {
+    font-size: 1.8rem;
+    color: #a5d6a7;
+    letter-spacing: 1px;
+    text-shadow: 0 0 20px rgba(76,175,80,0.5);
+  }
+
+  .header p {
+    font-size: 0.85rem;
+    color: #81c784;
+    margin-top: 4px;
+  }
+
+  /* HOME SCREEN */
+  .home-screen {
+    padding: 30px 16px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .panel-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .panel-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 16px;
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .panel-card:hover, .panel-card:active {
+    background: rgba(76,175,80,0.15);
+    border-color: #4caf50;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(76,175,80,0.2);
+  }
+
+  .panel-card .icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .panel-card h2 { font-size: 1.3rem; color: #a5d6a7; }
+  .panel-card p { font-size: 0.8rem; color: #81c784; margin-top: 6px; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PASSWORD MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .modal {
+    background: #0d2d1a;
+    border: 1px solid #4caf50;
+    border-radius: 20px;
+    padding: 30px 24px;
+    width: 100%; max-width: 380px;
+    text-align: center;
+  }
+
+  .modal h3 { color: #a5d6a7; font-size: 1.2rem; margin-bottom: 20px; }
+
+  .input-field {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(76,175,80,0.4);
+    border-radius: 10px;
+    color: #e8f5e9;
+    font-size: 1rem;
+    font-family: inherit;
+    text-align: center;
+    margin-bottom: 14px;
+    direction: ltr;
+  }
+
+  .input-field:focus { outline: none; border-color: #4caf50; }
+
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 4px;
+  }
+
+  .btn-primary { background: #2e7d32; color: #fff; }
+  .btn-primary:hover { background: #388e3c; }
+  .btn-danger { background: #c62828; color: #fff; }
+  .btn-danger:hover { background: #d32f2f; }
+  .btn-outline { background: transparent; color: #81c784; border: 1px solid #4caf50; }
+  .btn-outline:hover { background: rgba(76,175,80,0.15); }
+
+  .error-msg { color: #ef9a9a; font-size: 0.85rem; margin-top: 8px; }
+
+  /* PANEL CONTENT */
+  .panel-content {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(76,175,80,0.2);
+  }
+
+  .panel-header h2 { font-size: 1.1rem; color: #a5d6a7; }
+
+  .section-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(76,175,80,0.2);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .section-card h3 {
+    color: #81c784;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(76,175,80,0.2);
+    padding-bottom: 8px;
+  }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; color: #a5d6a7; font-size: 0.85rem; margin-bottom: 6px; }
+
+  .input-rtl {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 8px;
+    color: #e8f5e9;
+    font-size: 0.9rem;
+    font-family: inherit;
+    direction: rtl;
+  }
+
+  .input-ltr {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 8px;
+    color: #e8f5e9;
+    font-size: 0.9rem;
+    font-family: inherit;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .input-rtl:focus, .input-ltr:focus { outline: none; border-color: #4caf50; }
+
+  textarea.input-rtl { min-height: 80px; resize: vertical; }
+
+  /* PATIENT LIST */
+  .patient-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(76,175,80,0.15);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .patient-item:hover { border-color: #4caf50; background: rgba(76,175,80,0.08); }
+
+  .patient-item .phone { font-size: 0.85rem; color: #81c784; direction: ltr; text-align: right; }
+  .patient-item .name { font-size: 1rem; color: #e8f5e9; }
+  .patient-item .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-top: 4px;
+  }
+
+  .badge-green { background: rgba(76,175,80,0.2); color: #81c784; }
+  .badge-red { background: rgba(198,40,40,0.2); color: #ef9a9a; }
+  .badge-yellow { background: rgba(255,193,7,0.2); color: #ffe082; }
+
+  /* Q&A ITEMS */
+  .qa-item {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-right: 3px solid #4caf50;
+  }
+
+  .qa-item .q-text { color: #e8f5e9; font-size: 0.9rem; margin-bottom: 8px; }
+  .qa-item .q-meta { font-size: 0.75rem; color: #81c784; }
+  .qa-item .answer-box {
+    background: rgba(46,125,50,0.15);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px solid rgba(76,175,80,0.2);
+  }
+
+  .qa-item .answer-box p { color: #c8e6c9; font-size: 0.88rem; }
+
+  .no-data { text-align: center; color: #81c784; padding: 30px; opacity: 0.6; }
+
+  /* PATIENT LOGIN */
+  .patient-login {
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .patient-login .logo { font-size: 3rem; margin-bottom: 16px; }
+  .patient-login h2 { color: #a5d6a7; margin-bottom: 8px; }
+  .patient-login p { color: #81c784; font-size: 0.85rem; margin-bottom: 24px; }
+
+  /* PATIENT DASHBOARD */
+  .consult-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(76,175,80,0.1);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .consult-count .label { color: #81c784; font-size: 0.85rem; }
+  .consult-count .count { font-size: 1.5rem; color: #a5d6a7; font-weight: bold; }
+
+  .limit-msg {
+    background: rgba(198,40,40,0.15);
+    border: 1px solid rgba(198,40,40,0.4);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: #ef9a9a;
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+  }
+
+  .success-msg {
+    background: rgba(46,125,50,0.2);
+    border: 1px solid rgba(76,175,80,0.4);
+    border-radius: 10px;
+    padding: 12px;
+    color: #a5d6a7;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  /* SETTINGS */
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(76,175,80,0.1);
+  }
+
+  .settings-row label { color: #a5d6a7; font-size: 0.9rem; }
+  .settings-row input {
+    width: 140px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 8px;
+    color: #e8f5e9;
+    font-family: inherit;
+    text-align: center;
+  }
+
+  .tab-bar {
+    display: flex;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 16px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #81c784;
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active { background: #2e7d32; color: #fff; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .loading { text-align: center; padding: 20px; color: #81c784; opacity: 0.7; }
+
+  .delete-btn {
+    background: rgba(198,40,40,0.2);
+    border: 1px solid rgba(198,40,40,0.4);
+    color: #ef9a9a;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ANNOUNCEMENT */
+  .announce-box {
+    background: linear-gradient(135deg, rgba(255,193,7,0.12), rgba(255,152,0,0.08));
+    border: 1px solid rgba(255,193,7,0.4);
+    border-right: 4px solid #ffc107;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .announce-box .announce-title {
+    color: #ffe082;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .announce-box .announce-text {
+    color: #fff8e1;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 400px) {
+    .header h1 { font-size: 1.4rem; }
+    .panel-card h2 { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div id="headerLogo" style="display:none;margin-bottom:8px">
+    <img id="logoImg" src="" alt="لوگو" style="height:70px;width:70px;border-radius:50%;object-fit:cover;border:2px solid #4caf50">
+  </div>
+  <h1 id="headerEmoji" style="font-size:1.8rem;color:#a5d6a7">🌿 ضیائے طب</h1>
+  <p id="headerSubtitle">آن لائن مشاورتی نظام</p>
+</div>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="screen active">
+  <div class="home-screen">
+    <div class="panel-cards">
+      <div class="panel-card" onclick="openPanel('director')">
+        <div class="icon">👑</div>
+        <h2 id="directorPanelName">ڈائریکٹر پینل</h2>
+        <p>نظام کا مکمل کنٹرول</p>
+      </div>
+      <div class="panel-card" onclick="openPanel('admin')">
+        <div class="icon">🩺</div>
+        <h2 id="adminPanelName">ایڈمن پینل</h2>
+        <p>مریضوں کے سوالات کا جواب دیں</p>
+      </div>
+      <div class="panel-card" onclick="openPanel('patient')">
+        <div class="icon">🧑‍⚕️</div>
+        <h2 id="patientPanelName">مریض پینل</h2>
+        <p>اپنا سوال یہاں پوچھیں</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIRECTOR PANEL -->
+<div id="directorScreen" class="screen">
+  <div class="panel-content">
+    <div class="panel-header">
+      <h2>👑 ڈائریکٹر پینل</h2>
+      <button class="btn btn-outline" onclick="goHome()">← واپس</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('dir','patients')">مریض</button>
+      <button class="tab-btn" onclick="switchTab('dir','questions')">سوالات</button>
+      <button class="tab-btn" onclick="switchTab('dir','announce')">اعلان</button>
+      <button class="tab-btn" onclick="switchTab('dir','settings')">ترتیبات</button>
+    </div>
+
+    <!-- Patients Tab -->
+    <div id="dir-patients" class="tab-content active">
+      <div class="section-card">
+        <h3>➕ نیا مریض شامل کریں</h3>
+        <div class="form-group">
+          <label>مریض کا نام</label>
+          <input class="input-rtl" id="dirPatientName" placeholder="نام لکھیں">
+        </div>
+        <div class="form-group">
+          <label>موبائل نمبر</label>
+          <input class="input-ltr" id="dirPatientPhone" placeholder="03001234567" type="tel">
+        </div>
+        <button class="btn btn-primary" onclick="addPatient()">مریض شامل کریں</button>
+        <div id="addPatientMsg"></div>
+      </div>
+      <div class="section-card">
+        <h3>📋 تمام مریض</h3>
+        <div id="dirPatientList"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+      </div>
+    </div>
+
+    <!-- Questions Tab -->
+    <div id="dir-questions" class="tab-content">
+      <div class="section-card">
+        <h3>❓ تمام سوالات</h3>
+        <div id="dirQuestionList"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+      </div>
+    </div>
+
+    <!-- Announce Tab -->
+    <div id="dir-announce" class="tab-content">
+      <div class="section-card">
+        <h3>📢 نیا اعلان لکھیں</h3>
+        <div class="form-group">
+          <label>اعلان / نوٹس</label>
+          <textarea class="input-rtl" id="dirAnnounceText" style="min-height:120px" placeholder="یہاں اعلان لکھیں جو تمام مریضوں کو نظر آئے..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveAnnouncement()">اعلان شائع کریں</button>
+        <button class="btn btn-danger" style="margin-top:8px" onclick="clearAnnouncement()">اعلان ہٹائیں</button>
+        <div id="announceMsg"></div>
+      </div>
+      <div class="section-card">
+        <h3>👁️ موجودہ اعلان</h3>
+        <div id="dirCurrentAnnounce"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="dir-settings" class="tab-content">
+      <div class="section-card">
+        <h3>🖼️ کلینک کا لوگو</h3>
+        <div style="text-align:center;margin-bottom:12px">
+          <div id="settingsLogoPreview" style="display:none;margin-bottom:10px">
+            <img id="settingsLogoImg" src="" style="height:80px;width:80px;border-radius:50%;object-fit:cover;border:2px solid #4caf50">
+          </div>
+          <div id="settingsLogoEmoji" style="font-size:3rem;margin-bottom:10px">🌿</div>
+        </div>
+        <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+        <button class="btn btn-primary" style="width:100%" onclick="document.getElementById('logoFileInput').click()">📷 لوگو تبدیل کریں</button>
+        <button class="btn btn-danger" style="width:100%;margin-top:8px" onclick="removeLogo()">🗑️ لوگو ہٹائیں</button>
+        <div id="logoMsg"></div>
+      </div>
+      <div class="section-card">
+        <h3>⚙️ نام اور پاسورڈ</h3>
+        <div class="settings-row">
+          <label>میں ہوں</label>
+          <select id="setDoctorType" style="padding:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(76,175,80,0.3);border-radius:8px;color:#e8f5e9;font-family:inherit">
+            <option value="ڈاکٹر">ڈاکٹر</option>
+            <option value="حکیم">حکیم</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label>ڈائریکٹر پینل کا نام</label>
+          <input id="setDirName" value="ڈائریکٹر پینل">
+        </div>
+        <div class="settings-row">
+          <label>ڈائریکٹر پاسورڈ</label>
+          <input id="setDirPass" type="password" value="112233">
+        </div>
+        <div class="settings-row">
+          <label>ایڈمن پینل کا نام</label>
+          <input id="setAdminName" value="ایڈمن پینل">
+        </div>
+        <div class="settings-row">
+          <label>ایڈمن پاسورڈ</label>
+          <input id="setAdminPass" type="password" value="1234">
+        </div>
+        <div class="settings-row">
+          <label>مریض پینل کا نام</label>
+          <input id="setPatientName" value="مریض پینل">
+        </div>
+        <div class="settings-row">
+          <label>گروپ / کلینک کا نام</label>
+          <input id="setGroupName" value="ضیائے طب">
+        </div>
+        <br>
+        <div class="settings-row">
+          <label>ماہانہ مفت مشورے</label>
+          <input id="setMonthlyLimit" type="number" value="3" min="1">
+        </div>
+        <br>
+        <button class="btn btn-primary" onclick="saveSettings()" style="width:100%">ترتیبات محفوظ کریں</button>
+        <div id="settingsMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminScreen" class="screen">
+  <div class="panel-content">
+    <div class="panel-header">
+      <h2>🩺 ایڈمن پینل</h2>
+      <button class="btn btn-outline" onclick="goHome()">← واپس</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('admin','pending')">جواب دینا باقی</button>
+      <button class="tab-btn" onclick="switchTab('admin','answered')">جواب دے دیا</button>
+      <button class="tab-btn" onclick="switchTab('admin','announce')">اعلان</button>
+      <button class="tab-btn" onclick="switchTab('admin','addpatient')">مریض شامل</button>
+    </div>
+
+    <div id="admin-pending" class="tab-content active">
+      <div id="adminPendingList"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+    </div>
+
+    <div id="admin-answered" class="tab-content">
+      <div id="adminAnsweredList"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+    </div>
+
+    <div id="admin-announce" class="tab-content">
+      <div class="section-card">
+        <h3>📢 نیا اعلان لکھیں</h3>
+        <div class="form-group">
+          <label>اعلان / نوٹس</label>
+          <textarea class="input-rtl" id="adminAnnounceText" style="min-height:120px" placeholder="یہاں اعلان لکھیں جو تمام مریضوں کو نظر آئے..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveAnnouncementAdmin()">اعلان شائع کریں</button>
+        <button class="btn btn-danger" style="margin-top:8px" onclick="clearAnnouncement()">اعلان ہٹائیں</button>
+        <div id="adminAnnounceMsg"></div>
+      </div>
+      <div class="section-card">
+        <h3>👁️ موجودہ اعلان</h3>
+        <div id="adminCurrentAnnounce"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+      </div>
+    </div>
+
+    <div id="admin-addpatient" class="tab-content">
+      <div class="section-card">
+        <h3>➕ نیا مریض شامل کریں</h3>
+        <div class="form-group">
+          <label>مریض کا نام</label>
+          <input class="input-rtl" id="adminPatientName" placeholder="نام لکھیں">
+        </div>
+        <div class="form-group">
+          <label>موبائل نمبر</label>
+          <input class="input-ltr" id="adminPatientPhone" placeholder="03001234567" type="tel">
+        </div>
+        <button class="btn btn-primary" onclick="addPatientAdmin()">مریض شامل کریں</button>
+        <div id="adminAddMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT PANEL -->
+<div id="patientScreen" class="screen">
+  <!-- Login -->
+  <div id="patientLogin">
+    <div class="patient-login">
+      <div class="logo">🌿</div>
+      <h2 id="patientPanelTitle">مریض پینل</h2>
+      <p>اپنا موبائل نمبر لکھیں جو ڈاکٹر کے پاس رجسٹر ہو</p>
+      <div class="form-group">
+        <input class="input-field" id="patientPhoneInput" placeholder="03001234567" type="tel">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="patientLogin()">لاگ ان کریں</button>
+      <div id="patientLoginError" class="error-msg"></div>
+      <br>
+      <button class="btn btn-outline" onclick="goHome()">← واپس</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="patientDashboard" style="display:none">
+    <div class="panel-content">
+      <div class="panel-header">
+        <h2 id="patientWelcome">السلام علیکم!</h2>
+        <button class="btn btn-outline" onclick="patientLogout()">لاگ آؤٹ</button>
+      </div>
+
+      <div id="patientAnnounceBox" class="announce-box" style="display:none">
+        <div class="announce-title"><span id="patientAnnounceTitle">ڈاکٹر کی طرف سے اعلان</span> 📢</div>
+        <div class="announce-text" id="patientAnnounceText"></div>
+      </div>
+
+      <div class="consult-count">
+        <div>
+          <div class="label">اس ماہ باقی مشورے</div>
+          <div class="count" id="remainingConsults">-</div>
+        </div>
+        <div style="font-size:2rem">💬</div>
+      </div>
+
+      <div id="limitReachedMsg" class="limit-msg" style="display:none">
+        آپ کے اس ماہ کے فری مشورے ختم ہو چکے ہیں۔<br>اگلے ماہ دوبارہ مشورہ کر سکتے ہیں۔
+      </div>
+
+      <div id="askQuestionSection" class="section-card">
+        <h3>✉️ سوال پوچھیں</h3>
+        <div class="form-group">
+          <textarea class="input-rtl" id="patientQuestion" placeholder="یہاں اپنا سوال یا بیماری کی تفصیل لکھیں..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="submitQuestion()">سوال بھیجیں</button>
+        <div id="questionSentMsg"></div>
+      </div>
+
+      <div class="section-card">
+        <h3>📜 میرے سوالات اور جوابات</h3>
+        <div id="patientQAList"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+      </div>
+
+      <div class="section-card">
+        <h3>📩 ڈاکٹر کے پرسنل پیغامات</h3>
+        <div id="patientPrivateMsgs"><div class="loading">لوڈ ہو رہا ہے...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div id="passwordModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3 id="modalTitle">پاسورڈ داخل کریں</h3>
+    <input type="password" class="input-field" id="modalPassword" placeholder="پاسورڈ">
+    <br>
+    <button class="btn btn-primary" onclick="checkPassword()">داخل ہوں</button>
+    <button class="btn btn-outline" onclick="closeModal()">منسوخ</button>
+    <div id="modalError" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- ANSWER MODAL -->
+<div id="answerModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3 id="answerModalTitle">جواب لکھیں</h3>
+    <p style="color:#81c784;font-size:0.82rem;margin-bottom:12px" id="answerQText"></p>
+    <textarea class="input-field" id="answerText" style="min-height:100px;direction:rtl;text-align:right" placeholder="جواب یہاں لکھیں..."></textarea>
+    <br>
+    <button class="btn btn-primary" onclick="submitAnswer()">جواب بھیجیں</button>
+    <button class="btn btn-outline" onclick="closeAnswerModal()">منسوخ</button>
+    <div id="answerMsg"></div>
+  </div>
+</div>
+
+<!-- PRIVATE MESSAGE MODAL -->
+<div id="privateModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3 id="privateModalTitle">پرسنل پیغام</h3>
+    <p style="color:#81c784;font-size:0.82rem;margin-bottom:12px" id="privateModalSub"></p>
+    <textarea class="input-field" id="privateText" style="min-height:100px;direction:rtl;text-align:right" placeholder="یہاں پیغام لکھیں..."></textarea>
+    <br>
+    <button class="btn btn-primary" onclick="submitPrivateMsg()">پیغام بھیجیں</button>
+    <button class="btn btn-outline" onclick="closePrivateModal()">منسوخ</button>
+    <div id="privateMsgResult"></div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, push, update, onValue, remove }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBHZUGdOTCz0seAKV7rS37gxStSCtFiw6g",
+  authDomain: "ziaetibb-1096b.firebaseapp.com",
+  databaseURL: "https://ziaetibb-1096b-default-rtdb.firebaseio.com",
+  projectId: "ziaetibb-1096b",
+  storageBucket: "ziaetibb-1096b.firebasestorage.app",
+  messagingSenderId: "785930462351",
+  appId: "1:785930462351:web:6bd1cb2abc798510bd7cfa"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// State
+let currentPanel = null;
+let currentPatient = null;
+let pendingPanel = null;
+let currentAnswerQId = null;
+let settings = {
+  directorName: 'ڈائریکٹر پینل',
+  directorPass: '112233',
+  adminName: 'ایڈمن پینل',
+  adminPass: '1234',
+  patientName: 'مریض پینل',
+  groupName: 'ضیائے طب',
+  monthlyLimit: 3,
+  doctorType: 'ڈاکٹر',
+  logo: ''
+};
+
+// Load settings on start
+async function loadSettings() {
+  const snap = await get(ref(db, 'settings'));
+  if (snap.exists()) {
+    settings = { ...settings, ...snap.val() };
+  }
+  applySettings();
+}
+
+function applySettings() {
+  document.getElementById('directorPanelName').textContent = settings.directorName;
+  document.getElementById('adminPanelName').textContent = settings.adminName;
+  document.getElementById('patientPanelName').textContent = settings.patientName;
+  document.getElementById('patientPanelTitle').textContent = settings.patientName;
+  document.getElementById('headerSubtitle').textContent = settings.groupName + ' - مشاورتی نظام';
+  document.title = settings.groupName;
+
+  // Logo
+  if (settings.logo) {
+    document.getElementById('headerLogo').style.display = 'block';
+    document.getElementById('logoImg').src = settings.logo;
+    document.getElementById('headerEmoji').style.display = 'none';
+    document.getElementById('settingsLogoPreview').style.display = 'block';
+    document.getElementById('settingsLogoImg').src = settings.logo;
+    document.getElementById('settingsLogoEmoji').style.display = 'none';
+  } else {
+    document.getElementById('headerLogo').style.display = 'none';
+    document.getElementById('headerEmoji').style.display = 'block';
+    document.getElementById('settingsLogoPreview').style.display = 'none';
+    document.getElementById('settingsLogoEmoji').style.display = 'block';
+  }
+
+  // Doctor type — update announcement label
+  const dtype = settings.doctorType || 'ڈاکٹر';
+  const announceTitle = document.getElementById('patientAnnounceTitle');
+  if (announceTitle) announceTitle.textContent = dtype + ' کی طرف سے اعلان';
+
+  document.getElementById('setDirName').value = settings.directorName;
+  document.getElementById('setDirPass').value = settings.directorPass;
+  document.getElementById('setAdminName').value = settings.adminName;
+  document.getElementById('setAdminPass').value = settings.adminPass;
+  document.getElementById('setPatientName').value = settings.patientName;
+  document.getElementById('setGroupName').value = settings.groupName;
+  document.getElementById('setMonthlyLimit').value = settings.monthlyLimit;
+  document.getElementById('setDoctorType').value = settings.doctorType || 'ڈاکٹر';
+}
+
+loadSettings();
+
+// Panel open
+window.openPanel = function(panel) {
+  pendingPanel = panel;
+  if (panel === 'director') {
+    showModal('👑 ڈائریکٹر پینل', 'director');
+  } else if (panel === 'admin') {
+    showModal('🩺 ایڈمن پینل', 'admin');
+  } else if (panel === 'patient') {
+    showScreen('patientScreen');
+  }
+};
+
+function showModal(title, panel) {
+  document.getElementById('modalTitle').textContent = title + ' - پاسورڈ';
+  document.getElementById('modalPassword').value = '';
+  document.getElementById('modalError').textContent = '';
+  document.getElementById('passwordModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('modalPassword').focus(), 100);
+}
+
+window.closeModal = function() {
+  document.getElementById('passwordModal').style.display = 'none';
+};
+
+window.checkPassword = function() {
+  const pass = document.getElementById('modalPassword').value;
+  if (pendingPanel === 'director' && pass === settings.directorPass) {
+    closeModal();
+    showScreen('directorScreen');
+    loadDirectorData();
+  } else if (pendingPanel === 'admin' && pass === settings.adminPass) {
+    closeModal();
+    showScreen('adminScreen');
+    loadAdminData();
+  } else {
+    document.getElementById('modalError').textContent = 'غلط پاسورڈ! دوبارہ کوشش کریں';
+  }
+};
+
+document.getElementById('modalPassword').addEventListener('keydown', e => {
+  if (e.key === 'Enter') window.checkPassword();
+});
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+window.goHome = function() {
+  showScreen('homeScreen');
+  currentPatient = null;
+  document.getElementById('patientLogin').style.display = 'block';
+  document.getElementById('patientDashboard').style.display = 'none';
+  document.getElementById('patientPhoneInput').value = '';
+  document.getElementById('patientLoginError').textContent = '';
+};
+
+// TABS
+window.switchTab = function(panel, tab) {
+  const prefix = panel === 'dir' ? 'dir' : 'admin';
+  document.querySelectorAll(`#${panel === 'dir' ? 'directorScreen' : 'adminScreen'} .tab-btn`).forEach((b, i) => b.classList.remove('active'));
+  document.querySelectorAll(`#${panel === 'dir' ? 'directorScreen' : 'adminScreen'} .tab-content`).forEach(c => c.classList.remove('active'));
+  document.getElementById(`${prefix}-${tab}`).classList.add('active');
+  // find clicked tab btn
+  event.target.classList.add('active');
+};
+
+// DIRECTOR: Add Patient
+window.addPatient = async function() {
+  const name = document.getElementById('dirPatientName').value.trim();
+  const phone = document.getElementById('dirPatientPhone').value.trim();
+  if (!name || !phone) { document.getElementById('addPatientMsg').innerHTML = '<div class="error-msg">نام اور نمبر لازمی ہے</div>'; return; }
+  await set(ref(db, `patients/${phone}`), { name, phone, addedAt: Date.now() });
+  document.getElementById('dirPatientName').value = '';
+  document.getElementById('dirPatientPhone').value = '';
+  document.getElementById('addPatientMsg').innerHTML = '<div class="success-msg">مریض شامل کر لیا گیا ✓</div>';
+  setTimeout(() => document.getElementById('addPatientMsg').innerHTML = '', 2000);
+  loadPatientList();
+};
+
+// ADMIN: Add Patient
+window.addPatientAdmin = async function() {
+  const name = document.getElementById('adminPatientName').value.trim();
+  const phone = document.getElementById('adminPatientPhone').value.trim();
+  if (!name || !phone) { document.getElementById('adminAddMsg').innerHTML = '<div class="error-msg">نام اور نمبر لازمی ہے</div>'; return; }
+  await set(ref(db, `patients/${phone}`), { name, phone, addedAt: Date.now() });
+  document.getElementById('adminPatientName').value = '';
+  document.getElementById('adminPatientPhone').value = '';
+  document.getElementById('adminAddMsg').innerHTML = '<div class="success-msg">مریض شامل کر لیا گیا ✓</div>';
+  setTimeout(() => document.getElementById('adminAddMsg').innerHTML = '', 2000);
+};
+
+function getMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}`;
+}
+
+async function loadPatientList() {
+  const snap = await get(ref(db, 'patients'));
+  const el = document.getElementById('dirPatientList');
+  if (!snap.exists()) { el.innerHTML = '<div class="no-data">کوئی مریض نہیں</div>'; return; }
+  const patients = snap.val();
+  const monthKey = getMonthKey();
+  let html = '';
+  for (const phone in patients) {
+    const p = patients[phone];
+    const usageSnap = await get(ref(db, `usage/${phone}/${monthKey}`));
+    const used = usageSnap.exists() ? usageSnap.val() : 0;
+    const remaining = Math.max(0, settings.monthlyLimit - used);
+    const badgeClass = remaining === 0 ? 'badge-red' : remaining <= 1 ? 'badge-yellow' : 'badge-green';
+    html += `<div class="patient-item">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="name">${p.name}</div>
+          <div class="phone">${phone}</div>
+          <span class="badge ${badgeClass}">باقی مشورے: ${remaining}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn btn-primary" style="font-size:0.75rem;padding:6px 10px" onclick="openPrivateModal('${phone}','${escHtml(p.name)}')">📩 پیغام</button>
+          <button class="delete-btn" onclick="deletePatient('${phone}')">حذف</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  el.innerHTML = html || '<div class="no-data">کوئی مریض نہیں</div>';
+}
+
+window.deletePatient = async function(phone) {
+  if (!confirm('کیا آپ اس مریض کو حذف کرنا چاہتے ہیں؟')) return;
+  await remove(ref(db, `patients/${phone}`));
+  loadPatientList();
+};
+
+async function loadDirectorQuestions() {
+  const snap = await get(ref(db, 'questions'));
+  const el = document.getElementById('dirQuestionList');
+  if (!snap.exists()) { el.innerHTML = '<div class="no-data">کوئی سوال نہیں</div>'; return; }
+  const qs = snap.val();
+  let html = '';
+  const keys = Object.keys(qs).reverse();
+  for (const k of keys) {
+    const q = qs[k];
+    html += renderQA(k, q, true);
+  }
+  el.innerHTML = html || '<div class="no-data">کوئی سوال نہیں</div>';
+}
+
+function renderQA(id, q, showDelete = false) {
+  const date = new Date(q.askedAt).toLocaleDateString('ur-PK');
+  let answerHtml;
+  if (q.answer) {
+    const editBtn = showDelete
+      ? `<button class="btn btn-outline" style="font-size:0.78rem;padding:6px 12px;margin-top:8px" onclick="openAnswerModal('${id}','${escHtml(q.question)}','${escHtml(q.answer)}')">✏️ جواب ایڈٹ کریں</button>`
+      : '';
+    answerHtml = `<div class="answer-box"><p>✅ جواب: ${escHtml(q.answer)}</p>${editBtn}</div>`;
+  } else {
+    answerHtml = `<button class="btn btn-primary" style="font-size:0.82rem;padding:8px 16px;margin-top:8px" onclick="openAnswerModal('${id}','${escHtml(q.question)}','')">جواب دیں</button>`;
+  }
+  let deleteBtn = showDelete ? `<button class="delete-btn" onclick="deleteQuestion('${id}')">حذف</button>` : '';
+  return `<div class="qa-item">
+    <div style="display:flex;justify-content:space-between">
+      <div class="q-text">${escHtml(q.question)}</div>
+      ${deleteBtn}
+    </div>
+    <div class="q-meta">📱 ${q.phone} | 📅 ${date}</div>
+    ${answerHtml}
+  </div>`;
+}
+
+window.deleteQuestion = async function(id) {
+  if (!confirm('سوال حذف کریں؟\nحذف کرنے سے مریض کا ایک مشورہ واپس مل جائے گا')) return;
+  // Get question data first to find phone number
+  const qSnap = await get(ref(db, `questions/${id}`));
+  if (qSnap.exists()) {
+    const q = qSnap.val();
+    const monthKey = getMonthKey();
+    const usageRef = ref(db, `usage/${q.phone}/${monthKey}`);
+    const usageSnap = await get(usageRef);
+    const used = usageSnap.exists() ? usageSnap.val() : 0;
+    if (used > 0) await set(usageRef, used - 1);
+  }
+  await remove(ref(db, `questions/${id}`));
+  loadDirectorQuestions();
+  loadPatientList();
+};
+
+function escHtml(str) {
+  return str ? str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : '';
+}
+
+function loadDirectorData() {
+  loadPatientList();
+  loadDirectorQuestions();
+  loadCurrentAnnounce();
+}
+
+// ADMIN Data
+async function loadAdminData() {
+  const snap = await get(ref(db, 'questions'));
+  const pendingEl = document.getElementById('adminPendingList');
+  const answeredEl = document.getElementById('adminAnsweredList');
+  if (!snap.exists()) {
+    pendingEl.innerHTML = '<div class="no-data">کوئی سوال نہیں</div>';
+    answeredEl.innerHTML = '<div class="no-data">کوئی سوال نہیں</div>';
+    return;
+  }
+  const qs = snap.val();
+  let pendingHtml = '', answeredHtml = '';
+  const keys = Object.keys(qs).reverse();
+  for (const k of keys) {
+    const q = qs[k];
+    if (q.answer) answeredHtml += renderQA(k, q, false);
+    else pendingHtml += renderQA(k, q, false);
+  }
+  pendingEl.innerHTML = pendingHtml || '<div class="no-data">تمام سوالوں کے جواب دے دیے گئے ✓</div>';
+  answeredEl.innerHTML = answeredHtml || '<div class="no-data">ابھی کوئی جواب نہیں دیا</div>';
+  loadCurrentAnnounce();
+}
+
+// ANSWER MODAL
+window.openAnswerModal = function(qId, qText, existingAnswer = '') {
+  currentAnswerQId = qId;
+  document.getElementById('answerModalTitle').textContent = existingAnswer ? '✏️ جواب ایڈٹ کریں' : 'جواب لکھیں';
+  document.getElementById('answerQText').textContent = '❓ ' + qText;
+  document.getElementById('answerText').value = existingAnswer || '';
+  document.getElementById('answerMsg').innerHTML = '';
+  document.getElementById('answerModal').style.display = 'flex';
+};
+
+window.closeAnswerModal = function() {
+  document.getElementById('answerModal').style.display = 'none';
+};
+
+// PRIVATE MESSAGES
+let currentPrivatePhone = '';
+let currentPrivateName = '';
+
+window.openPrivateModal = function(phone, name) {
+  currentPrivatePhone = phone;
+  currentPrivateName = name;
+  document.getElementById('privateModalTitle').textContent = '📩 پرسنل پیغام';
+  document.getElementById('privateModalSub').textContent = 'مریض: ' + name + ' (' + phone + ')';
+  document.getElementById('privateText').value = '';
+  document.getElementById('privateMsgResult').innerHTML = '';
+  document.getElementById('privateModal').style.display = 'flex';
+};
+
+window.closePrivateModal = function() {
+  document.getElementById('privateModal').style.display = 'none';
+};
+
+window.submitPrivateMsg = async function() {
+  const text = document.getElementById('privateText').value.trim();
+  if (!text) { document.getElementById('privateMsgResult').innerHTML = '<div class="error-msg">پیغام لکھنا ضروری ہے</div>'; return; }
+  await push(ref(db, `privateMessages/${currentPrivatePhone}`), {
+    text,
+    sentAt: Date.now(),
+  });
+  document.getElementById('privateMsgResult').innerHTML = '<div class="success-msg">پیغام بھیج دیا گیا ✓</div>';
+  document.getElementById('privateText').value = '';
+  setTimeout(() => closePrivateModal(), 1500);
+};
+
+window.submitAnswer = async function() {
+  const answer = document.getElementById('answerText').value.trim();
+  if (!answer) { document.getElementById('answerMsg').innerHTML = '<div class="error-msg">جواب لکھنا ضروری ہے</div>'; return; }
+  await update(ref(db, `questions/${currentAnswerQId}`), { answer, answeredAt: Date.now() });
+  closeAnswerModal();
+  loadAdminData();
+  loadDirectorQuestions();
+  if (currentPatient) loadPatientQA();
+};
+
+// ANNOUNCEMENTS
+window.saveAnnouncement = async function() {
+  const text = document.getElementById('dirAnnounceText').value.trim();
+  if (!text) { document.getElementById('announceMsg').innerHTML = '<div class="error-msg">اعلان لکھنا ضروری ہے</div>'; return; }
+  await set(ref(db, 'announcement'), { text, updatedAt: Date.now() });
+  document.getElementById('announceMsg').innerHTML = '<div class="success-msg">اعلان شائع ہو گیا ✓</div>';
+  setTimeout(() => document.getElementById('announceMsg').innerHTML = '', 2000);
+  loadCurrentAnnounce();
+};
+
+window.saveAnnouncementAdmin = async function() {
+  const text = document.getElementById('adminAnnounceText').value.trim();
+  if (!text) { document.getElementById('adminAnnounceMsg').innerHTML = '<div class="error-msg">اعلان لکھنا ضروری ہے</div>'; return; }
+  await set(ref(db, 'announcement'), { text, updatedAt: Date.now() });
+  document.getElementById('adminAnnounceMsg').innerHTML = '<div class="success-msg">اعلان شائع ہو گیا ✓</div>';
+  setTimeout(() => document.getElementById('adminAnnounceMsg').innerHTML = '', 2000);
+  loadCurrentAnnounce();
+};
+
+window.clearAnnouncement = async function() {
+  if (!confirm('اعلان ہٹانا چاہتے ہیں؟')) return;
+  await remove(ref(db, 'announcement'));
+  document.getElementById('announceMsg') && (document.getElementById('announceMsg').innerHTML = '<div class="success-msg">اعلان ہٹا دیا گیا ✓</div>');
+  document.getElementById('adminAnnounceMsg') && (document.getElementById('adminAnnounceMsg').innerHTML = '<div class="success-msg">اعلان ہٹا دیا گیا ✓</div>');
+  loadCurrentAnnounce();
+};
+
+async function loadCurrentAnnounce() {
+  const snap = await get(ref(db, 'announcement'));
+  const noMsg = '<div class="no-data">ابھی کوئی اعلان نہیں</div>';
+  if (!snap.exists() || !snap.val().text) {
+    document.getElementById('dirCurrentAnnounce') && (document.getElementById('dirCurrentAnnounce').innerHTML = noMsg);
+    document.getElementById('adminCurrentAnnounce') && (document.getElementById('adminCurrentAnnounce').innerHTML = noMsg);
+    document.getElementById('patientAnnounceBox') && (document.getElementById('patientAnnounceBox').style.display = 'none');
+    return;
+  }
+  const text = snap.val().text;
+  const html = `<div class="announce-box"><div class="announce-text">${escHtml(text)}</div></div>`;
+  document.getElementById('dirCurrentAnnounce') && (document.getElementById('dirCurrentAnnounce').innerHTML = html);
+  document.getElementById('adminCurrentAnnounce') && (document.getElementById('adminCurrentAnnounce').innerHTML = html);
+  // Patient panel
+  const pBox = document.getElementById('patientAnnounceBox');
+  if (pBox) {
+    document.getElementById('patientAnnounceText').textContent = text;
+    pBox.style.display = 'block';
+  }
+}
+
+// SETTINGS SAVE
+window.saveSettings = async function() {
+  settings = {
+    directorName: document.getElementById('setDirName').value || 'ڈائریکٹر پینل',
+    directorPass: document.getElementById('setDirPass').value || '112233',
+    adminName: document.getElementById('setAdminName').value || 'ایڈمن پینل',
+    adminPass: document.getElementById('setAdminPass').value || '1234',
+    patientName: document.getElementById('setPatientName').value || 'مریض پینل',
+    groupName: document.getElementById('setGroupName').value || 'ضیائے طب',
+    monthlyLimit: parseInt(document.getElementById('setMonthlyLimit').value) || 3,
+    doctorType: document.getElementById('setDoctorType').value || 'ڈاکٹر',
+    logo: settings.logo || '',
+  };
+  await set(ref(db, 'settings'), settings);
+  applySettings();
+  document.getElementById('settingsMsg').innerHTML = '<div class="success-msg">ترتیبات محفوظ ہو گئیں ✓</div>';
+  setTimeout(() => document.getElementById('settingsMsg').innerHTML = '', 2000);
+};
+
+// LOGO UPLOAD
+window.handleLogoUpload = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 500000) {
+    document.getElementById('logoMsg').innerHTML = '<div class="error-msg">تصویر 500KB سے چھوٹی ہونی چاہیے</div>';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    settings.logo = e.target.result;
+    await set(ref(db, 'settings'), settings);
+    applySettings();
+    document.getElementById('logoMsg').innerHTML = '<div class="success-msg">لوگو محفوظ ہو گیا ✓</div>';
+    setTimeout(() => document.getElementById('logoMsg').innerHTML = '', 2000);
+  };
+  reader.readAsDataURL(file);
+};
+
+window.removeLogo = async function() {
+  if (!confirm('لوگو ہٹانا چاہتے ہیں؟')) return;
+  settings.logo = '';
+  await set(ref(db, 'settings'), settings);
+  applySettings();
+  document.getElementById('logoMsg').innerHTML = '<div class="success-msg">لوگو ہٹا دیا گیا ✓</div>';
+  setTimeout(() => document.getElementById('logoMsg').innerHTML = '', 2000);
+};
+
+// PATIENT LOGIN
+window.patientLogin = async function() {
+  const phone = document.getElementById('patientPhoneInput').value.trim();
+  if (!phone) { document.getElementById('patientLoginError').textContent = 'موبائل نمبر لکھیں'; return; }
+  const snap = await get(ref(db, `patients/${phone}`));
+  if (!snap.exists()) {
+    document.getElementById('patientLoginError').textContent = 'یہ نمبر رجسٹر نہیں ہے۔ ' + (settings.doctorType || 'ڈاکٹر') + ' سے رابطہ کریں';
+    return;
+  }
+  currentPatient = { phone, ...snap.val() };
+  document.getElementById('patientLogin').style.display = 'none';
+  document.getElementById('patientDashboard').style.display = 'block';
+  document.getElementById('patientWelcome').textContent = 'السلام علیکم، ' + currentPatient.name + '!';
+  loadPatientDashboard();
+};
+
+window.patientLogout = function() {
+  currentPatient = null;
+  document.getElementById('patientLogin').style.display = 'block';
+  document.getElementById('patientDashboard').style.display = 'none';
+  document.getElementById('patientPhoneInput').value = '';
+  document.getElementById('patientLoginError').textContent = '';
+};
+
+async function loadPatientDashboard() {
+  loadCurrentAnnounce();
+  const monthKey = getMonthKey();
+  const usageSnap = await get(ref(db, `usage/${currentPatient.phone}/${monthKey}`));
+  const used = usageSnap.exists() ? usageSnap.val() : 0;
+  const remaining = Math.max(0, settings.monthlyLimit - used);
+  document.getElementById('remainingConsults').textContent = remaining;
+
+  if (remaining === 0) {
+    document.getElementById('limitReachedMsg').style.display = 'block';
+    document.getElementById('askQuestionSection').style.display = 'none';
+  } else {
+    document.getElementById('limitReachedMsg').style.display = 'none';
+    document.getElementById('askQuestionSection').style.display = 'block';
+  }
+  loadPatientQA();
+  loadPatientPrivateMsgs();
+}
+
+async function loadPatientPrivateMsgs() {
+  const el = document.getElementById('patientPrivateMsgs');
+  if (!el || !currentPatient) return;
+  const snap = await get(ref(db, `privateMessages/${currentPatient.phone}`));
+  if (!snap.exists()) { el.innerHTML = '<div class="no-data">کوئی پرسنل پیغام نہیں</div>'; return; }
+  const msgs = snap.val();
+  const keys = Object.keys(msgs).reverse();
+  let html = '';
+  for (const k of keys) {
+    const m = msgs[k];
+    const date = new Date(m.sentAt).toLocaleDateString('ur-PK');
+    const time = new Date(m.sentAt).toLocaleTimeString('ur-PK', {hour:'2-digit', minute:'2-digit'});
+    html += `<div class="qa-item" style="border-right-color:#ffc107">
+      <div class="q-text">📩 ${escHtml(m.text)}</div>
+      <div class="q-meta">📅 ${date} | 🕐 ${time}</div>
+    </div>`;
+  }
+  el.innerHTML = html || '<div class="no-data">کوئی پرسنل پیغام نہیں</div>';
+}
+
+async function loadPatientQA() {
+  const snap = await get(ref(db, 'questions'));
+  const el = document.getElementById('patientQAList');
+  if (!snap.exists()) { el.innerHTML = '<div class="no-data">ابھی کوئی سوال نہیں</div>'; return; }
+  const qs = snap.val();
+  let html = '';
+  const keys = Object.keys(qs).reverse();
+  for (const k of keys) {
+    const q = qs[k];
+    if (q.phone !== currentPatient.phone) continue;
+    const date = new Date(q.askedAt).toLocaleDateString('ur-PK');
+    let answerHtml = q.answer
+      ? `<div class="answer-box"><p>✅ ${settings.doctorType || 'ڈاکٹر'} کا جواب: ${escHtml(q.answer)}</p></div>`
+      : `<div style="color:#ffe082;font-size:0.82rem;margin-top:8px">⏳ جواب کا انتظار ہے...</div>`;
+    html += `<div class="qa-item">
+      <div class="q-text">${escHtml(q.question)}</div>
+      <div class="q-meta">📅 ${date}</div>
+      ${answerHtml}
+    </div>`;
+  }
+  el.innerHTML = html || '<div class="no-data">ابھی کوئی سوال نہیں</div>';
+}
+
+window.submitQuestion = async function() {
+  const q = document.getElementById('patientQuestion').value.trim();
+  if (!q) { document.getElementById('questionSentMsg').innerHTML = '<div class="error-msg">سوال لکھنا ضروری ہے</div>'; return; }
+
+  const monthKey = getMonthKey();
+  const usageRef = ref(db, `usage/${currentPatient.phone}/${monthKey}`);
+  const usageSnap = await get(usageRef);
+  const used = usageSnap.exists() ? usageSnap.val() : 0;
+
+  if (used >= settings.monthlyLimit) {
+    document.getElementById('questionSentMsg').innerHTML = '<div class="error-msg">آپ کے اس ماہ کے مشورے ختم ہو چکے ہیں</div>';
+    return;
+  }
+
+  await push(ref(db, 'questions'), {
+    phone: currentPatient.phone,
+    name: currentPatient.name,
+    question: q,
+    askedAt: Date.now(),
+    answer: null,
+  });
+
+  await set(usageRef, used + 1);
+
+  document.getElementById('patientQuestion').value = '';
+  document.getElementById('questionSentMsg').innerHTML = '<div class="success-msg">سوال بھیج دیا گیا ✓ جواب کا انتظار کریں</div>';
+  setTimeout(() => document.getElementById('questionSentMsg').innerHTML = '', 3000);
+  loadPatientDashboard();
+};
+</script>
+</body>
+</html>
